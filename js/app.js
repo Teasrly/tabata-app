@@ -1,8 +1,9 @@
 import { PLAN, BLOCKS, WEEK, PROGRESSION, NOTES, BLOCK_TRANSITION, PREP } from "./plan.js";
 
-const APP_VERSION = "1.0.0";
+const APP_VERSION = "2.0.0";
 const $ = (id) => document.getElementById(id);
-const CIRC = 2 * Math.PI * 52; // a gyűrű kerülete (r = 52)
+const CIRC = 2 * Math.PI * 54; // a gyűrű kerülete (r = 54 a 120-as viewBoxban)
+const reduceMotion = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
 
 /* ================= Beállítások és előzmények ================= */
 
@@ -12,7 +13,6 @@ const DEFAULTS = {
   version: PLAN.defaultVersion,
   blocks: Object.fromEntries(BLOCKS.map((b) => [b.id, true])),
   beep: true,
-  voice: true,
 };
 
 function loadSettings() {
@@ -20,6 +20,7 @@ function loadSettings() {
     const s = JSON.parse(localStorage.getItem(SETTINGS_KEY)) || {};
     const merged = { ...DEFAULTS, ...s, blocks: { ...DEFAULTS.blocks, ...(s.blocks || {}) } };
     if (!PLAN.versions.includes(merged.version)) merged.version = PLAN.defaultVersion;
+    delete merged.voice; // v1-es beállítás, már nincs bemondás
     return merged;
   } catch {
     return structuredClone(DEFAULTS);
@@ -34,9 +35,9 @@ function loadHistory() {
 
 /* ================= Az edzés lépései ================= */
 
-// Egy lépés: { kind: "prep" | "work" | "rest", block, dur, ... }
-// A munka-lépésnek van gyakorlata (ex), köre (round/rounds) és sorszáma a blokkon belül (index/count).
-// Minden lépés "upcoming" mezője a következő munka-lépés: pihenőben ezt mutatjuk, munkában a "Következő" sávban.
+// Lépés: { kind: "prep" | "work" | "rest", block, dur, ... }
+// Munka-lépés: gyakorlat (ex), kör (round/rounds), sorszám a blokkon belül (index/count).
+// "upcoming": a következő munka-lépés. "intro": blokk-bemutató (az edzés eleje és a blokkváltó pihenő).
 function buildSteps(version, enabled) {
   const blocks = BLOCKS.filter((b) => enabled[b.id]);
   const steps = [];
@@ -55,8 +56,10 @@ function buildSteps(version, enabled) {
   if (steps.length) steps.unshift({ kind: "prep", block: steps[0].block, dur: PREP });
   let nextWork = null;
   for (let i = steps.length - 1; i >= 0; i--) {
-    steps[i].upcoming = nextWork;
-    if (steps[i].kind === "work") nextWork = steps[i];
+    const s = steps[i];
+    s.upcoming = nextWork;
+    if (s.kind !== "work") s.intro = s.kind === "prep" || (nextWork && nextWork.block !== s.block);
+    if (s.kind === "work") nextWork = s;
   }
   return steps;
 }
@@ -66,25 +69,33 @@ const sumDur = (steps) => steps.reduce((a, s) => a + s.dur, 0);
 function fmtClock(sec) {
   sec = Math.max(0, Math.round(sec));
   const h = Math.floor(sec / 3600), m = Math.floor((sec % 3600) / 60), s = sec % 60;
-  const mm = h ? String(m).padStart(2, "0") : String(m);
-  return (h ? `${h}:` : "") + `${mm}:${String(s).padStart(2, "0")}`;
+  return (h ? `${h}:${String(m).padStart(2, "0")}` : String(m)) + `:${String(s).padStart(2, "0")}`;
 }
 
-/* ================= Hang: sípolás és bemondás ================= */
+function blockSummary(b, version) {
+  const rounds = b.rounds[version] ?? 1;
+  const n = `${b.exercises.length} gyakorlat`;
+  if (b.rest > 0) return `${n} · ${rounds} kör · ${b.work} mp munka, ${b.rest} mp ${b.restLabel.toLowerCase()}`;
+  if (rounds > 1) return `${n} · ${rounds} kör · ${b.work} mp gyakorlatonként`;
+  return `${b.exercises.length} nyújtás, egyenként 1-2 perc`;
+}
+
+/* ================= Sípszó ================= */
 
 let audioCtx = null;
 function unlockAudio() {
+  // iPhone: "playback" módban néma kapcsolóval is szól (Safari 17+)
+  try { if (navigator.audioSession) navigator.audioSession.type = "playback"; } catch { /* nem támogatott */ }
   const AC = window.AudioContext || window.webkitAudioContext;
   if (!AC) return;
   if (!audioCtx) audioCtx = new AC();
   audioCtx.resume?.();
-  // iOS: egy néma hang lejátszása a felhasználói érintésben "feloldja" a hangot
   const buf = audioCtx.createBuffer(1, 1, 22050);
   const src = audioCtx.createBufferSource();
   src.buffer = buf; src.connect(audioCtx.destination); src.start(0);
 }
 
-function tone(freq, dur, delay = 0, vol = 0.28) {
+function tone(freq, dur, delay = 0, vol = 0.3) {
   if (!settings.beep || !audioCtx) return;
   const t = audioCtx.currentTime + delay;
   const osc = audioCtx.createOscillator();
@@ -100,35 +111,13 @@ function tone(freq, dur, delay = 0, vol = 0.28) {
 }
 
 const sound = {
-  count: () => tone(880, 0.12),
-  work: () => tone(1320, 0.5, 0, 0.32),
-  rest: () => tone(660, 0.35),
-  side: () => { tone(990, 0.1); tone(990, 0.1, 0.17); },
-  end: () => { tone(880, 0.2); tone(1100, 0.2, 0.24); tone(1320, 0.6, 0.48); },
+  count: () => tone(880, 0.13),
+  work: () => tone(1320, 0.55, 0, 0.34),
+  rest: () => tone(620, 0.4),
+  side: () => { tone(990, 0.11); tone(990, 0.11, 0.18); },
+  end: () => { tone(880, 0.22); tone(1100, 0.22, 0.26); tone(1320, 0.7, 0.52); },
 };
-
 const vibrate = (p) => { try { navigator.vibrate?.(p); } catch { /* nem támogatott */ } };
-
-let huVoice = null;
-function pickVoice() {
-  const voices = window.speechSynthesis?.getVoices() || [];
-  huVoice = voices.find((v) => v.lang?.toLowerCase().startsWith("hu")) || null;
-}
-if ("speechSynthesis" in window) {
-  pickVoice();
-  speechSynthesis.addEventListener?.("voiceschanged", pickVoice);
-}
-
-function say(text) {
-  if (!settings.voice || !text || !("speechSynthesis" in window)) return;
-  speechSynthesis.cancel();
-  const u = new SpeechSynthesisUtterance(text.replace(/’/g, "'"));
-  u.lang = "hu-HU";
-  if (huVoice) u.voice = huVoice;
-  u.rate = 1;
-  speechSynthesis.speak(u);
-}
-const hush = () => { if ("speechSynthesis" in window) speechSynthesis.cancel(); };
 
 /* ================= Képernyő ébren tartása ================= */
 
@@ -149,58 +138,49 @@ function releaseAwake() {
 
 const W = {
   steps: [], i: 0, start: 0, active: false, paused: false, pauseAt: 0, pausedTotal: 0,
-  startedAt: 0, lastSec: null, switched: false, announcedNext: false, visited: new Set(),
-  timer: null, segs: [],
+  startedAt: 0, lastSec: null, switched: false, visited: new Set(), blockSec: {},
+  timer: null, raf: 0, segs: [], total: 0, shownKey: "",
 };
 
-function announcement(next, prev) {
-  if (!next) return "";
-  const name = next.ex.name;
-  if (!prev || prev.block !== next.block) return `Következő blokk: ${next.block.name}. ${name}.`;
-  if (next.round !== prev.round) {
-    return next.round === next.rounds ? `Utolsó kör. ${name}.` : `${next.round}. kör. ${name}.`;
-  }
-  return `Következik: ${name}.`;
-}
-
-function prevWork(i) {
-  for (let j = i - 1; j >= 0; j--) if (W.steps[j].kind === "work") return W.steps[j];
-  return null;
-}
-
-function cueStepStart(s, i) {
-  if (s.kind === "prep") {
-    say(`Készülj. Első gyakorlat: ${s.upcoming.ex.name}.`);
-  } else if (s.kind === "rest") {
-    sound.rest(); vibrate(120);
-    say(announcement(s.upcoming, prevWork(i)));
-  } else {
-    sound.work(); vibrate(250);
-  }
-}
+const nowRef = () => (W.paused ? W.pauseAt : Date.now());
+const stepElapsed = () => Math.max(0, (nowRef() - W.start) / 1000);
 
 function startWorkout() {
   const steps = buildSteps(settings.version, settings.blocks);
   if (!steps.length) return;
   unlockAudio();
   Object.assign(W, {
-    steps, active: true, paused: false, pausedTotal: 0, startedAt: Date.now(), visited: new Set(),
+    steps, i: 0, active: true, paused: false, pausedTotal: 0, startedAt: Date.now(),
+    visited: new Set(), blockSec: {}, shownKey: "",
   });
   show("workout");
   buildProgress();
   enterStep(0, Date.now());
   clearInterval(W.timer);
   W.timer = setInterval(tick, 100);
+  cancelAnimationFrame(W.raf);
+  W.raf = requestAnimationFrame(loop);
   keepAwake();
 }
 
+// Az előző lépésben töltött idő hozzáadása a blokkjához (a befejezőképernyőhöz)
+function accountStep(until) {
+  const s = W.steps[W.i];
+  if (!s) return;
+  const sec = Math.min(s.dur, Math.max(0, (until - W.start) / 1000));
+  W.blockSec[s.block.id] = (W.blockSec[s.block.id] || 0) + sec;
+}
+
 function enterStep(i, t0, silent = false) {
-  W.i = i; W.start = t0; W.lastSec = null; W.switched = false; W.announcedNext = false;
+  W.i = i; W.start = t0; W.lastSec = null; W.switched = false;
   const s = W.steps[i];
   if (s.kind === "work") W.visited.add(i);
   render();
-  if (!silent) cueStepStart(s, i);
-  update(Math.max(Date.now(), t0));
+  if (!silent) {
+    if (s.kind === "work") { sound.work(); vibrate(250); }
+    else if (s.kind === "rest") { sound.rest(); vibrate(120); }
+  }
+  draw(nowRef());
 }
 
 function tick() {
@@ -208,67 +188,81 @@ function tick() {
   const now = Date.now();
   let i = W.i, t0 = W.start;
   while (now >= t0 + W.steps[i].dur * 1000) {
+    accountStepAt(i, t0, t0 + W.steps[i].dur * 1000);
     t0 += W.steps[i].dur * 1000;
     i++;
     if (i >= W.steps.length) return finish(true);
   }
   if (i !== W.i) {
-    // ha a háttérből térünk vissza és lemaradtunk, ne mondjunk be elavult dolgot
+    // háttérből visszatérve, lemaradás esetén csendben lépünk tovább
     enterStep(i, t0, now - t0 > 1500);
     return;
   }
-  update(now);
-}
 
-function update(now) {
   const s = W.steps[W.i];
-  const elapsed = Math.max(0, (now - W.start) / 1000);
-  const remaining = Math.max(0, s.dur - elapsed);
-  const secLeft = Math.ceil(remaining - 0.001);
-
-  // visszaszámláló hangok az utolsó 3 másodpercben
+  const elapsed = (now - W.start) / 1000;
+  const secLeft = Math.ceil(s.dur - elapsed - 0.001);
   if (secLeft !== W.lastSec) {
-    if (W.lastSec !== null && secLeft >= 1 && secLeft <= 3 && !W.paused) sound.count();
+    if (W.lastSec !== null && secLeft >= 1 && secLeft <= 3) sound.count();
     W.lastSec = secLeft;
   }
-
-  let label;
-  if (s.kind === "prep") label = "készülj";
-  else if (s.kind === "rest") label = s.upcoming.block.restLabel.toLowerCase();
-  else label = "munka";
-
-  if (s.kind === "work") {
-    const ex = s.ex;
-    if (ex.switch) {
-      if (!W.switched && elapsed >= s.dur / 2) {
-        W.switched = true;
-        if (!W.paused) { sound.side(); vibrate([80, 60, 80]); say(ex.switch.say); }
-      }
-      label = ex.switch.labels[W.switched ? 1 : 0];
-    }
-    if (ex.breath) {
-      const [inh, exh] = ex.breath;
-      label = elapsed % (inh + exh) < inh ? "belégzés" : "kilégzés";
-    }
-    // szünet nélküli váltásnál (bemelegítés, levezetés) előre szólunk
-    const next = W.steps[W.i + 1];
-    if (!W.announcedNext && next && next.kind === "work" && s.dur > 12 && remaining <= 7) {
-      W.announcedNext = true;
-      if (!W.paused) say(announcement(next, s));
-    }
+  if (s.kind === "work" && s.ex.switch && !W.switched && elapsed >= s.dur / 2) {
+    W.switched = true;
+    sound.side(); vibrate([80, 60, 80]);
   }
+}
 
-  // gyűrű
+function accountStepAt(i, start, until) {
+  const s = W.steps[i];
+  const sec = Math.min(s.dur, Math.max(0, (until - start) / 1000));
+  W.blockSec[s.block.id] = (W.blockSec[s.block.id] || 0) + sec;
+}
+
+/* ---------- Rajzolás ---------- */
+
+function loop() {
+  if (!W.active) return;
+  draw(nowRef());
+  W.raf = requestAnimationFrame(loop);
+}
+
+let lastPulse = null;
+function draw(now) {
+  const s = W.steps[W.i];
+  if (!s) return;
+  const elapsed = Math.min(s.dur, Math.max(0, (now - W.start) / 1000));
+  const remaining = s.dur - elapsed;
+  const secLeft = Math.max(0, Math.ceil(remaining - 0.001));
+
   const num = $("ring-num");
   const txt = secLeft > 60 ? fmtClock(secLeft) : String(secLeft);
-  if (num.textContent !== txt) num.textContent = txt;
-  num.classList.toggle("long", txt.length > 2);
+  if (num.textContent !== txt) {
+    num.textContent = txt;
+    num.classList.toggle("long", txt.length > 2);
+    if (!reduceMotion && !W.paused && secLeft <= 3 && secLeft >= 1 && lastPulse !== secLeft) {
+      num.animate?.([{ transform: "scale(1.06)" }, { transform: "scale(1)" }], { duration: 320, easing: "ease-out" });
+    }
+    lastPulse = secLeft;
+  }
   $("ring-fg").style.strokeDashoffset = String(CIRC * (1 - remaining / s.dur));
-  $("ring-label").textContent = W.paused ? "szünet" : label;
 
-  // hátralévő teljes idő és haladásjelző
-  const done = W.steps.slice(0, W.i).reduce((a, x) => a + x.dur, 0) + Math.min(elapsed, s.dur);
-  $("w-remaining").textContent = fmtClock(W.total - done);
+  let label = "";
+  if (W.paused) label = "Megállítva";
+  else if (s.kind === "prep") label = "Készülj";
+  else if (s.kind === "rest") label = s.upcoming.block.restLabel;
+  else if (s.ex.breath) {
+    const [inh, exh] = s.ex.breath;
+    label = elapsed % (inh + exh) < inh ? "Belégzés" : "Kilégzés";
+  } else if (s.ex.switch) {
+    label = s.ex.switch.labels[elapsed >= s.dur / 2 ? 1 : 0];
+  }
+  const lab = $("ring-label");
+  if (lab.textContent !== label) lab.textContent = label;
+
+  const done = W.steps.slice(0, W.i).reduce((a, x) => a + x.dur, 0) + elapsed;
+  const left = `még ${fmtClock(W.total - done)}`;
+  const leftEl = $("w-remaining");
+  if (leftEl.textContent !== left) leftEl.textContent = left;
   for (const seg of W.segs) {
     const f = Math.min(1, Math.max(0, (done - seg.from) / seg.len));
     seg.el.style.width = `${(f * 100).toFixed(2)}%`;
@@ -278,7 +272,7 @@ function update(now) {
 function buildProgress() {
   W.total = sumDur(W.steps);
   const box = $("progress");
-  box.innerHTML = "";
+  box.replaceChildren();
   W.segs = [];
   let from = 0;
   for (const b of BLOCKS) {
@@ -295,17 +289,14 @@ function buildProgress() {
   }
 }
 
-function mediaSrc(ex) {
-  return ex.photo ? `img/photo/${ex.id}.jpg` : `img/fig/${ex.id}.svg`;
-}
+const photo = (ex) => `img/photo/${ex.id}.webp`;
 function setMedia(el, ex) {
   if (el.dataset.id === ex.id) return;
   el.dataset.id = ex.id;
-  el.classList.toggle("fig", !ex.photo);
   const img = new Image();
-  img.alt = ex.name;
+  img.alt = `${ex.name}: kiinduló és végső helyzet`;
   img.decoding = "async";
-  img.src = mediaSrc(ex);
+  img.src = photo(ex);
   el.replaceChildren(img);
 }
 
@@ -314,100 +305,102 @@ function render() {
   const shown = s.kind === "work" ? s : s.upcoming;
   const b = shown.block;
   const view = $("workout");
+  const intro = !!s.intro;
   view.style.setProperty("--c", b.color);
   view.classList.toggle("is-rest", s.kind !== "work");
+  view.classList.toggle("is-intro", intro);
 
-  $("w-plan-title").textContent = PLAN.title;
-  $("w-badge").textContent = b.name;
-  $("w-count").textContent = `${shown.index}/${shown.count}`;
+  $("w-block").textContent = b.name;
 
-  const up = $("w-upnext");
-  up.hidden = s.kind === "work";
-  if (s.kind === "prep") up.textContent = "Első gyakorlat";
-  else if (s.kind === "rest") up.textContent = s.block !== b ? "Következő blokk" : "Következik";
+  // Fejléc: blokk-bemutatónál a blokk neve, különben a gyakorlaté
+  const eyebrow = s.kind === "prep" ? "Első blokk" : intro ? "Következő blokk" : s.kind === "rest" ? "Következik" : "";
+  $("w-eyebrow").textContent = eyebrow;
+  $("w-name").textContent = intro ? b.name : shown.ex.name;
+  $("w-sub").textContent = intro ? blockSummary(b, settings.version) : shown.ex.hu;
 
-  $("w-name").textContent = shown.ex.name;
-  $("w-hu").textContent = shown.ex.hu;
   setMedia($("w-media"), shown.ex);
 
-  $("st-work").textContent = `${shown.dur} mp`;
-  $("st-rest-label").textContent = b.restLabel;
-  $("st-rest").textContent = b.rest ? `${b.rest} mp` : "-";
   $("st-round").textContent = `${shown.round}/${shown.rounds}`;
+  $("st-ex").textContent = `${shown.index}/${shown.count}`;
+  $("st-rest-row").hidden = !b.rest;
+  $("st-rest-label").textContent = b.restLabel;
+  $("st-rest").textContent = `${b.rest} mp`;
 
   $("w-cues").replaceChildren(...shown.ex.cues.map((c) => Object.assign(document.createElement("li"), { textContent: c })));
   $("w-tip").textContent = shown.ex.tip || "";
+  $("w-intro-name").textContent = shown.ex.name;
+  $("w-intro-hu").textContent = shown.ex.hu;
 
   const nx = shown.upcoming;
-  const bar = $("next-bar");
-  bar.classList.toggle("finish", !nx);
-  if (nx) {
-    $("next-label").textContent = nx.block !== b ? `Következő blokk: ${nx.block.name}` : "Következő gyakorlat:";
-    $("next-name").textContent = nx.round !== shown.round && nx.block === b ? `${nx.round}. kör · ${nx.ex.name}` : nx.ex.name;
-    const th = $("next-thumb");
-    th.classList.toggle("fig", !nx.ex.photo);
-    setMedia(th, nx.ex);
+  if (!nx) {
+    $("next-label").textContent = "Utána";
+    $("next-name").textContent = "vége az edzésnek";
+  } else if (nx.block !== b) {
+    $("next-label").textContent = "Utána";
+    $("next-name").textContent = `új blokk: ${nx.block.name}`;
   } else {
-    $("next-label").textContent = "Utolsó gyakorlat";
-    $("next-name").textContent = "Utána: edzés vége";
-    $("next-thumb").replaceChildren();
-    delete $("next-thumb").dataset.id;
+    $("next-label").textContent = "Utána";
+    $("next-name").textContent = nx.round !== shown.round ? `${nx.round}. kör, ${nx.ex.name}` : nx.ex.name;
   }
-  $("w-main").scrollTop = 0;
+
+  // áttűnés, ha más gyakorlat vagy blokk kerül a képernyőre
+  const key = `${intro ? "intro-" + b.id : ""}${shown.ex.id}`;
+  if (key !== W.shownKey) {
+    if (W.shownKey && !reduceMotion) $("w-main").animate?.([{ opacity: 0.15 }, { opacity: 1 }], { duration: 180, easing: "ease-out" });
+    W.shownKey = key;
+    $("w-main").scrollTop = 0;
+  }
   setPlayIcon();
 }
 
 function setPlayIcon() {
-  $("play-icon").innerHTML = W.paused
-    ? '<path d="M8 5v14l11-7z"/>'
-    : '<path d="M8 5h3v14H8zM13 5h3v14h-3z"/>';
-  $("play-btn").setAttribute("aria-label", W.paused ? "Folytatás" : "Szünet");
+  $("play-use").setAttribute("href", W.paused ? "#i-play" : "#i-pause");
+  $("play-btn").classList.toggle("is-play", W.paused);
+  $("play-btn").setAttribute("aria-label", W.paused ? "Folytatás" : "Megállítás");
   $("workout").classList.toggle("is-paused", W.paused);
 }
 
-function togglePause() {
-  if (!W.active) return;
-  unlockAudio();
-  if (W.paused) {
-    const d = Date.now() - W.pauseAt;
-    W.start += d; W.pausedTotal += d; W.paused = false;
-    keepAwake();
-  } else {
-    W.paused = true; W.pauseAt = Date.now();
-    hush();
-  }
+function pause() {
+  if (!W.active || W.paused) return;
+  W.paused = true; W.pauseAt = Date.now();
   setPlayIcon();
-  update(W.paused ? W.pauseAt : Date.now());
+  draw(W.pauseAt);
 }
+function resume() {
+  if (!W.active || !W.paused) return;
+  unlockAudio();
+  const d = Date.now() - W.pauseAt;
+  W.start += d; W.pausedTotal += d; W.paused = false;
+  keepAwake();
+  setPlayIcon();
+}
+const togglePause = () => (W.paused ? resume() : pause());
 
 function goTo(i) {
+  if (!W.active) return;
+  const now = nowRef();
+  accountStep(now);
   if (i >= W.steps.length) return finish(true);
   i = Math.max(0, i);
-  hush();
-  const now = Date.now();
-  if (W.paused) W.pauseAt = now;
-  enterStep(i, now, W.paused);
+  const t0 = W.paused ? W.pauseAt : Date.now();
+  enterStep(i, t0, W.paused);
 }
 
 function goPrev() {
-  const elapsed = ((W.paused ? W.pauseAt : Date.now()) - W.start) / 1000;
-  if (elapsed > 3) return goTo(W.i);
-  for (let j = W.i - 1; j >= 0; j--) {
-    if (W.steps[j].kind !== "rest") return goTo(j);
-  }
+  if (stepElapsed() > 3) return goTo(W.i);
+  for (let j = W.i - 1; j >= 0; j--) if (W.steps[j].kind !== "rest") return goTo(j);
   goTo(0);
 }
 
 function stopEngine() {
   W.active = false;
   clearInterval(W.timer);
-  hush();
+  cancelAnimationFrame(W.raf);
   releaseAwake();
 }
 
 function trainedSeconds() {
-  const end = W.paused ? W.pauseAt : Date.now();
-  return Math.round((end - W.startedAt - W.pausedTotal) / 1000);
+  return Math.round((nowRef() - W.startedAt - W.pausedTotal) / 1000);
 }
 
 function saveHistory(completed) {
@@ -423,51 +416,51 @@ function finish(completed) {
   const sec = trainedSeconds();
   saveHistory(completed);
   stopEngine();
-  if (completed) {
-    sound.end(); vibrate([200, 100, 200]);
-    say("Edzés vége. Szép munka!");
-  }
+  if (completed) { sound.end(); vibrate([200, 100, 200]); }
   $("done-time").textContent = fmtClock(sec);
-  $("done-ex").textContent = String(W.visited.size);
+  $("done-blocks").replaceChildren(...BLOCKS.filter((b) => (W.blockSec[b.id] || 0) >= 1).map((b) => {
+    const li = document.createElement("li");
+    li.style.setProperty("--c", b.color);
+    li.innerHTML = `<span class="block-name"><span class="dot"></span>${b.name}</span><span class="num">${fmtClock(W.blockSec[b.id])}</span>`;
+    return li;
+  }));
   show("done");
 }
 
-function exitWorkout() {
-  const wasPaused = W.paused;
-  if (!wasPaused) togglePause();
-  if (confirm("Kilépsz az edzésből? Az eddigi idő bekerül az előzményekbe.")) {
+/* ---------- Kilépés ---------- */
+
+let resumeAfterSheet = false;
+function openExit() {
+  resumeAfterSheet = W.active && !W.paused;
+  pause();
+  $("exit-sheet").hidden = false;
+}
+function closeExit(confirmEnd) {
+  $("exit-sheet").hidden = true;
+  if (confirmEnd) {
+    accountStep(nowRef());
     saveHistory(false);
     stopEngine();
     renderHome();
     show("home");
-  } else if (!wasPaused) {
-    togglePause();
+  } else if (resumeAfterSheet) {
+    resume();
   }
 }
 
-/* ================= Kezdőképernyő ================= */
+/* ================= Kezdőlap ================= */
 
 function show(id) {
   for (const v of document.querySelectorAll(".view")) v.hidden = v.id !== id;
   window.scrollTo(0, 0);
 }
 
-function blockDetail(b, version) {
-  const rounds = b.rounds[version] ?? 1;
-  if (b.rest > 0) return `${b.work} mp munka / ${b.rest} mp ${b.restLabel.toLowerCase()} · ${rounds} kör`;
-  if (rounds > 1) return `${b.work} mp gyakorlatonként · ${rounds} kör`;
-  return `${b.exercises.length} nyújtás, 1-2 perc gyakorlatonként`;
-}
-
 function renderHome() {
-  $("plan-title").textContent = PLAN.title;
   $("plan-subtitle").textContent = PLAN.subtitle;
   $("plan-notes").textContent = NOTES;
   $("opt-beep").checked = settings.beep;
-  $("opt-voice").checked = settings.voice;
   $("version-info").textContent = `v${APP_VERSION}`;
 
-  // időtartam-választó
   const seg = $("version-seg");
   seg.replaceChildren(...PLAN.versions.map((v) => {
     const btn = document.createElement("button");
@@ -478,29 +471,27 @@ function renderHome() {
     return btn;
   }));
 
-  // blokkok (időtartam mindig a teljes tervből, hogy kikapcsolva is látszódjon)
+  // blokkonkénti idő a teljes tervből, hogy kikapcsolt blokknál is látszódjon
   const all = buildSteps(settings.version, DEFAULTS.blocks);
-  const list = $("block-list");
-  list.replaceChildren(...BLOCKS.map((b) => {
+  $("block-list").replaceChildren(...BLOCKS.map((b) => {
     const on = settings.blocks[b.id];
     const li = document.createElement("li");
     li.className = on ? "" : "off";
     li.style.setProperty("--c", b.color);
     const min = Math.round(sumDur(all.filter((s) => s.block === b && s.kind !== "prep")) / 60);
     li.innerHTML = `
-      <label class="block-row">
-        <input type="checkbox" ${on ? "checked" : ""} aria-label="${b.name}">
+      <div class="block-row">
+        <button class="check" role="checkbox" aria-checked="${on}" aria-label="${b.name}"><svg><use href="#i-check"/></svg></button>
         <span class="block-name"><span class="dot"></span>${b.name}</span>
-        <span class="block-min">${min} perc</span>
-      </label>
+        <span class="block-min">${min}<small>perc</small></span>
+      </div>
       <details class="block-detail">
-        <summary>${blockDetail(b, settings.version)}</summary>
-        <p>${b.note}</p>
-        <ol>${b.exercises.map((e) => `<li>${e.name}</li>`).join("")}</ol>
+        <summary>${blockSummary(b, settings.version)}<svg class="chev"><use href="#i-chev"/></svg></summary>
+        <ol>${b.exercises.map((e) => `<li>${e.name} <span class="muted">- ${e.hu}</span></li>`).join("")}</ol>
       </details>`;
-    li.querySelector("input").onchange = (e) => {
-      settings.blocks[b.id] = e.target.checked; saveSettings(); renderHome();
-    };
+    const toggle = () => { settings.blocks[b.id] = !settings.blocks[b.id]; saveSettings(); renderHome(); };
+    li.querySelector(".check").onclick = toggle;
+    li.querySelector(".block-name").onclick = toggle;
     return li;
   }));
 
@@ -508,16 +499,14 @@ function renderHome() {
   $("total-time").textContent = steps.length ? `${Math.round(sumDur(steps) / 60)} perc` : "-";
   $("start-btn").disabled = !steps.length;
 
-  // heti beosztás, négyhetes terv
   $("week-table").innerHTML = WEEK.map(([d, p]) => `<tr><td>${d}</td><td>${p}</td></tr>`).join("");
-  $("prog-table").innerHTML = PROGRESSION.map(([w, i, t]) => `<tr><td>${w}</td><td>${i} · ${t}</td></tr>`).join("");
+  $("prog-table").innerHTML = PROGRESSION.map(([w, i, t]) => `<tr><td>${w}</td><td>${i}, ${t}</td></tr>`).join("");
 
-  // előzmények
   const h = loadHistory();
   $("history-box").hidden = !h.length;
   const df = new Intl.DateTimeFormat("hu-HU", { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" });
   $("history-list").innerHTML = h.slice(0, 12).map((e) =>
-    `<li><span>${df.format(new Date(e.at))} · ${e.version} perces${e.completed ? "" : " (megszakítva)"}</span><span class="num">${fmtClock(e.sec)}</span></li>`
+    `<li><span>${df.format(new Date(e.at))} · ${e.version} perces${e.completed ? "" : ", félbehagyva"}</span><span class="num">${fmtClock(e.sec)}</span></li>`
   ).join("");
 }
 
@@ -525,13 +514,13 @@ function renderHome() {
 
 $("start-btn").onclick = startWorkout;
 $("opt-beep").onchange = (e) => { settings.beep = e.target.checked; saveSettings(); };
-$("opt-voice").onchange = (e) => { settings.voice = e.target.checked; saveSettings(); };
 $("play-btn").onclick = togglePause;
 $("ring-wrap").onclick = togglePause;
 $("next-btn").onclick = () => goTo(W.i + 1);
-$("next-bar").onclick = () => goTo(W.i + 1);
 $("prev-btn").onclick = goPrev;
-$("exit-btn").onclick = exitWorkout;
+$("exit-btn").onclick = openExit;
+$("exit-cancel").onclick = () => closeExit(false);
+$("exit-confirm").onclick = () => closeExit(true);
 $("done-btn").onclick = () => { renderHome(); show("home"); };
 
 document.addEventListener("visibilitychange", () => {

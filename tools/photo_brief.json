@@ -1,0 +1,202 @@
+{
+  "master": "Studio fitness instruction photograph, 16:9 landscape. The same athletic man appears twice in one frame: on the LEFT he shows phase A, on the RIGHT phase B of the same exercise, with a clear empty gap between the two figures. It is ONE continuous photograph with one seamless backdrop: no split screen, no seam, no panel border. In side and three-quarter views both figures face the same direction. Man in his late 30s, short dark hair, short trimmed dark beard, lean athletic build. Light heather-grey fitted t-shirt, black training shorts, white low-profile training shoes. Seamless dark charcoal studio backdrop and matte dark floor, colour close to #232a33, soft floor shadow only, no visible horizon line. Large soft key light from front-left, subtle rim light separating the limbs from the dark background, even exposure. Camera at hip height, 50 mm look. Full body visible in both figures with comfortable margin, both figures at the same scale and standing on the same floor line. Neutral, focused expression. Photorealistic, sharp, anatomically correct hands and feet. No text, no arrows, no logos, no props unless specified, no other people.",
+  "character": "Character reference sheet, 16:9 landscape. The same athletic man shown three times side by side, standing relaxed, full body: front view, side profile, three-quarter view. Man in his late 30s, short dark hair, short trimmed dark beard, lean athletic build, friendly neutral expression. Light heather-grey fitted t-shirt, black training shorts, white low-profile training shoes. Seamless dark charcoal studio backdrop and matte dark floor, colour close to #232a33. Large soft key light from front-left, subtle rim light. Photorealistic, sharp. No text, no labels, no logos.",
+  "useReference": "Use the man from the reference image: identical face, hair, beard, body build and outfit, same studio and lighting.",
+  "views": {
+    "O": "side profile view",
+    "S": "front view",
+    "3/4": "three-quarter view",
+    "H3/4": "slightly elevated three-quarter view"
+  },
+  "exercises": [
+    {
+      "id": "jumping-jack",
+      "name": "Jumping Jack",
+      "view": "S",
+      "a": "standing upright, feet together, arms at his sides",
+      "b": "landed in a wide straddle stance, arms straight overhead"
+    },
+    {
+      "id": "arm-circles",
+      "name": "Arm Circles",
+      "view": "S",
+      "a": "standing, both arms straight out to the sides at shoulder height",
+      "b": "standing, both arms straight up and slightly forward, mid-circle"
+    },
+    {
+      "id": "hip-circles",
+      "name": "Hip Circles",
+      "view": "S",
+      "a": "standing, hands on hips, hips shifted to his left",
+      "b": "standing, hands on hips, hips shifted to his right"
+    },
+    {
+      "id": "squat-to-reach",
+      "name": "Squat to Reach",
+      "view": "O",
+      "a": "deep bodyweight squat, heels on the floor, arms reaching forward",
+      "b": "standing tall, arms reaching straight overhead"
+    },
+    {
+      "id": "inchworm",
+      "name": "Inchworm Walkout",
+      "view": "O",
+      "a": "folded forward from the hips, legs nearly straight, hands on the floor near his feet",
+      "b": "high plank position, hands under shoulders, body in a straight line"
+    },
+    {
+      "id": "worlds-greatest-stretch",
+      "name": "World's Greatest Stretch",
+      "view": "O",
+      "a": "deep forward lunge, back knee resting on the floor, both hands on the floor inside the front foot",
+      "b": "same deep lunge, torso rotated open toward the front leg, inside arm reaching straight up to the ceiling, eyes following the hand"
+    },
+    {
+      "id": "hip-90-90",
+      "name": "90/90 Hip Switch",
+      "view": "S",
+      "a": "seated on the floor in the 90/90 position, both knees bent at 90 degrees and dropped to his left, hands lightly behind him",
+      "b": "seated in the 90/90 position, both knees rotated and dropped to his right"
+    },
+    {
+      "id": "deep-squat-pry",
+      "name": "Deep Squat Pry",
+      "view": "S",
+      "a": "deep squat with heels down, palms pressed together, elbows pressing the knees outward",
+      "b": "same deep squat, weight shifted toward one side, elbows still pressing the knees out"
+    },
+    {
+      "id": "thoracic-rotation",
+      "name": "Thoracic Rotation",
+      "view": "3/4",
+      "a": "on all fours, one hand behind his head, elbow pointing down toward the opposite wrist",
+      "b": "on all fours, same hand behind head, elbow rotated up toward the ceiling, chest open"
+    },
+    {
+      "id": "cossack-squat",
+      "name": "Cossack Squat",
+      "view": "S",
+      "a": "very wide stance, deep side squat on the left leg, right leg straight with toes pointing up",
+      "b": "mirror image: deep side squat on the right leg, left leg straight with toes up"
+    },
+    {
+      "id": "downdog-cobra",
+      "name": "Downward Dog to Cobra",
+      "view": "O",
+      "a": "downward dog yoga pose, hips high, arms and legs straight, heels toward the floor",
+      "b": "cobra pose, hips and legs on the floor, chest lifted, arms straight, shoulders back"
+    },
+    {
+      "id": "squat-knee-drive",
+      "name": "Squat to Knee Drive",
+      "view": "3/4",
+      "a": "bodyweight squat, thighs near parallel, hands clasped at chest",
+      "b": "standing on one leg, the other knee driven up to hip height, hands at chest"
+    },
+    {
+      "id": "pushup-rotation",
+      "name": "Push-up to Rotation",
+      "view": "O",
+      "a": "bottom position of a push-up, chest just above the floor, body straight",
+      "b": "side plank on one straight arm, body rotated open, top arm reaching straight up to the ceiling"
+    },
+    {
+      "id": "reverse-lunge-reach",
+      "name": "Reverse Lunge to Reach",
+      "view": "O",
+      "a": "standing tall, arms at his sides",
+      "b": "reverse lunge, front knee bent at 90 degrees, back knee just above the floor, both arms reaching overhead"
+    },
+    {
+      "id": "bear-crawl",
+      "name": "Bear Crawl",
+      "view": "O",
+      "a": "on hands and toes, knees hovering a few centimetres above the floor, back flat",
+      "b": "same bear position, opposite hand and foot stepped forward"
+    },
+    {
+      "id": "glute-bridge-march",
+      "name": "Glute Bridge March",
+      "view": "O",
+      "a": "lying on his back, glute bridge with both feet on the floor, hips lifted high, arms on the floor",
+      "b": "same glute bridge held high, one knee lifted up over the hip"
+    },
+    {
+      "id": "burpee",
+      "name": "Burpee",
+      "view": "O",
+      "a": "low squat with both hands on the floor in front of his feet",
+      "b": "high plank position, hands under shoulders, body straight"
+    },
+    {
+      "id": "mountain-climbers",
+      "name": "Mountain Climbers",
+      "view": "O",
+      "a": "high plank position, hands under shoulders, body straight",
+      "b": "high plank with one knee driven toward the chest"
+    },
+    {
+      "id": "skater-jumps",
+      "name": "Skater Jumps",
+      "view": "S",
+      "a": "landed on his left leg, knee bent, right leg swept behind and across, torso leaning slightly forward, arms swinging",
+      "b": "mirror image: landed on his right leg, left leg swept behind and across"
+    },
+    {
+      "id": "kick-through",
+      "name": "Kick Through",
+      "view": "3/4",
+      "a": "bear position on hands and toes, knees hovering just above the floor",
+      "b": "rotated to one side, one leg kicked straight through under the body, opposite hand lifted off the floor"
+    },
+    {
+      "id": "high-knees",
+      "name": "High Knees",
+      "view": "O",
+      "a": "running in place, left knee raised to hip height, opposite arm forward",
+      "b": "running in place, right knee raised to hip height, opposite arm forward"
+    },
+    {
+      "id": "couch-stretch",
+      "name": "Couch Stretch",
+      "view": "O",
+      "a": "half-kneeling in front of a low plain matte grey bench that stands behind him, the rear knee on a small mat on the floor and the rear shin resting up against the bench, hands on the floor beside the front foot",
+      "b": "the SAME low grey bench is still behind him with the rear shin resting up against it, torso now upright, hands resting on the front knee, glutes squeezed"
+    },
+    {
+      "id": "pigeon-stretch",
+      "name": "Pigeon Stretch",
+      "view": "O",
+      "a": "pigeon pose, front shin angled across the body, back leg straight behind, torso upright on straight arms",
+      "b": "same pigeon pose, torso folded forward over the front shin, forearms on the floor"
+    },
+    {
+      "id": "hamstring-stretch",
+      "name": "Hamstring Stretch",
+      "view": "O",
+      "a": "seated on the floor, one leg straight, the other foot against the inner thigh, back upright",
+      "b": "same seated position, hinged forward from the hips with a straight back, hands reaching toward the foot"
+    },
+    {
+      "id": "childs-pose",
+      "name": "Child's Pose",
+      "view": "O",
+      "a": "kneeling upright, sitting back on his heels, hands on thighs",
+      "b": "child's pose, hips on heels, arms extended forward on the floor, forehead down"
+    },
+    {
+      "id": "supine-twist",
+      "name": "Supine Spinal Twist",
+      "view": "H3/4",
+      "a": "lying on his back, arms out in a T, knees bent together and dropped to his left",
+      "b": "lying on his back, arms out in a T, knees bent together and dropped to his right"
+    },
+    {
+      "id": "deep-breathing",
+      "name": "Deep Breathing",
+      "view": "O",
+      "a": "lying on his back, knees bent, feet flat, one hand on the chest and one on the belly, eyes closed",
+      "b": "same position, deep inhale, belly visibly risen, eyes closed"
+    }
+  ]
+}

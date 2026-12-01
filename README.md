@@ -14,24 +14,28 @@ Ezután ikonról indul, teljes képernyőn, és egy betöltés után internet n�
 
 ## Mit tud
 
-- Kártyás edzésképernyő: blokk, gyakorlat, kép, visszaszámláló gyűrű, munka/pihenő/kör, végrehajtási pontok, következő gyakorlat.
-- 60/75/90 perces változat (az erősítés 3/4/5, a fat burner 2/4/6 kör), blokkok ki-be kapcsolhatók.
-- Hangjelzés az utolsó 3 másodpercben és fázisváltáskor, magyar hangbemondás (következő gyakorlat, oldalcsere, új kör, új blokk).
-- Oldalcsere félidőben (pl. World's Greatest Stretch, nyújtások), légzésvezetés a Deep Breathingnél.
-- Szünet, előre-hátra léptetés; edzés közben a képernyő nem alszik el.
-- Előzmények a telefonon (localStorage), heti beosztás és négyhetes terv.
+- **Edzésképernyő:** gyakorlatkártya fotóval (kiinduló és végső helyzet), nagy, 1-2 méterről is olvasható visszaszámláló gyűrű, kör és gyakorlat számláló, végrehajtási pontok, és a következő gyakorlat neve.
+- **Állapotok:** munka (blokkszínű gyűrű), pihenő (szürke gyűrű, a következő gyakorlat), blokk-bemutató a blokkok között, megállítva.
+- **Változatok:** 60/75/90 perc (az erősítés 3/4/5, a fat burner 2/4/6 kör), a blokkok egyenként ki-be kapcsolhatók.
+- **Hang:** csak sípszó (3-2-1, indulás, pihenő, oldalcsere, vége), beszéd nincs. iPhone-on néma módban is szól.
+- **Kényelem:** a gyűrűn látszik az oldalcsere (Egyik oldal / Másik oldal) és a légzésvezetés (Belégzés / Kilégzés). Edzés közben nem alszik el a képernyő. Az előzmények a telefonon maradnak.
 
 ## Felépítés
 
 ```
-index.html             képernyők (kezdőlap, edzés, befejezés)
-css/app.css            megjelenés
-js/plan.js             AZ EDZÉSTERV: blokkok, gyakorlatok, szövegek, időtartamok
-js/app.js              időzítő, hangok, megjelenítés
-sw.js                  offline gyorsítótár (verziószám: CACHE)
-img/photo/<id>.jpg     fotók (15 gyakorlathoz)
-img/fig/<id>.svg       pálcikaábrák (mind a 27 gyakorlathoz)
-tools/                 képkinyerés a ChatGPT-s forrásanyagokból, ikonkészítés
+index.html                képernyők (kezdőlap, edzés, befejezés)
+css/app.css               megjelenés
+js/plan.js                AZ EDZÉSTERV: blokkok, gyakorlatok, szövegek, időtartamok
+js/app.js                 időzítő, sípszó, megjelenítés
+sw.js                     offline gyorsítótár (verziószám: CACHE)
+fonts/                    Barlow és Barlow Condensed (OFL), önállóan hosztolva
+img/photo/<id>.webp       gyakorlatfotók, 1280x720
+tools/generate_photos.mjs fotógenerálás OpenRouteren (Gemini 3 Pro Image), karakterlap-referenciával
+tools/photo_brief.json    a fotók mesterpromptja és a gyakorlatonkénti pózleírások
+tools/finalize_photos.py  a kiválasztott képek WebP-re alakítása (tools/photo_choice.json alapján)
+tools/contact_sheet.py    kontaktlap a képek átnézéséhez
+tools/ui_test.mjs         felületi teszt fej nélküli Chrome-mal (képernyőképek, gyorsított futás)
+tools/make_icons.py       app-ikonok
 ```
 
 Nincs build lépés: sima HTML, CSS és JavaScript, a GitHub Pages közvetlenül a `main` ágból szolgálja ki.
@@ -39,14 +43,28 @@ Nincs build lépés: sima HTML, CSS és JavaScript, a GitHub Pages közvetlenül
 ## Gyakori módosítások
 
 - **Szöveg, időtartam, körszám:** `js/plan.js`.
-- **Új vagy lecserélt fotó** (pl. férfi modellel): tedd a képet `img/photo/<id>.jpg` néven a mappába (kb. 16:9, legalább 800 px széles),
-  a gyakorlatnál a `plan.js`-ben legyen `photo: true`, és vedd fel az azonosítót az `sw.js` `PHOTOS` listájába.
+- **Új vagy javított fotó:**
+  1. `OPENROUTER_API_KEY=... node tools/generate_photos.mjs exercise --ids <id> --ref <karakterlap.png> --run <név>`
+  2. A jó képet vedd fel a `tools/photo_choice.json`-ba.
+  3. `python tools/finalize_photos.py tools/photo_choice.json`
+
+  A generált nyers képek a `tools/out/` mappába kerülnek (nincs verziókezelve, a karakterlap is ott van).
 - **Minden módosítás után** emeld a `CACHE` verziót az `sw.js`-ben (és az `APP_VERSION`-t az `app.js`-ben), különben a telepített app a régi fájlokat mutatja.
 
-## Helyi futtatás
+## Helyi futtatás és teszt
 
 ```bash
-python3 -m http.server 8000
+python3 -m http.server 8766 --bind 127.0.0.1
 ```
 
-Utána: http://localhost:8000 (a modulok miatt fájlként megnyitva nem működik).
+Utána http://127.0.0.1:8766 (a modulok miatt fájlként megnyitva nem működik).
+
+```bash
+SAFE=47,34 node tools/ui_test.mjs shots http://127.0.0.1:8766/ /tmp/shots 390x844
+node tools/ui_test.mjs flow http://127.0.0.1:8766/ /tmp/flow 100 70 60
+```
+
+## Verziók
+
+- `v1.0.0`: első pilot (női fotók, pálcikaábrák, beépített beszédszintézis).
+- `v2.0.0`: egységes férfi modelles fotósor, új edzésképernyő, csak sípszó, átírt magyar szövegek.

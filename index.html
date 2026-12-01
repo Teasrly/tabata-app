@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#1a1f26">
+  <meta name="theme-color" content="#1b2027">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -12,124 +12,137 @@
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="icons/icon-192.png" type="image/png">
   <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <link rel="preload" href="fonts/barlow-condensed-600-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="fonts/fonts.css">
   <link rel="stylesheet" href="css/app.css">
 </head>
 <body>
 
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-back" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></symbol>
+  <symbol id="i-chev" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></symbol>
+  <symbol id="i-prev" viewBox="0 0 24 24"><path d="M7 5v14M18 6l-8 6 8 6z"/></symbol>
+  <symbol id="i-next" viewBox="0 0 24 24"><path d="M17 5v14M6 6l8 6-8 6z"/></symbol>
+  <symbol id="i-pause" viewBox="0 0 24 24"><path d="M9 6v12M15 6v12"/></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></symbol>
+</svg>
+
 <!-- Kezdőképernyő -->
 <section id="home" class="view">
   <header class="home-head">
-    <p class="eyebrow">Edzésterv</p>
-    <h1 id="plan-title"></h1>
-    <p class="muted" id="plan-subtitle"></p>
+    <p class="label">Edzésterv</p>
+    <h1>Full Body Mobility<br>&amp; Fat Burner</h1>
+    <p class="lead" id="plan-subtitle"></p>
   </header>
 
   <div class="seg" id="version-seg" role="radiogroup" aria-label="Időtartam"></div>
 
   <ul class="blocks" id="block-list"></ul>
 
-  <div class="total">
-    <span class="muted">Összesen</span>
-    <span class="total-num" id="total-time"></span>
+  <div class="startbar">
+    <div class="total">
+      <span class="label">Összesen</span>
+      <span class="total-num" id="total-time"></span>
+    </div>
+    <button class="btn-primary" id="start-btn">Kezdés</button>
   </div>
 
-  <button class="btn-primary" id="start-btn">Edzés indítása</button>
-
-  <div class="settings">
-    <label class="toggle"><input type="checkbox" id="opt-beep"><span>Hangjelzés</span></label>
-    <label class="toggle"><input type="checkbox" id="opt-voice"><span>Hangbemondás</span></label>
+  <div class="rows">
+    <label class="row row-toggle">
+      <span>Sípszó</span>
+      <input type="checkbox" class="switch" id="opt-beep">
+    </label>
+    <details class="row">
+      <summary>Mire figyelj?<svg class="chev"><use href="#i-chev"/></svg></summary>
+      <p class="row-body" id="plan-notes"></p>
+    </details>
+    <details class="row">
+      <summary>Heti beosztás és négyhetes terv<svg class="chev"><use href="#i-chev"/></svg></summary>
+      <table class="tbl" id="week-table"></table>
+      <table class="tbl" id="prog-table"></table>
+    </details>
+    <details class="row" id="history-box" hidden>
+      <summary>Korábbi edzések<svg class="chev"><use href="#i-chev"/></svg></summary>
+      <ul class="history" id="history-list"></ul>
+    </details>
   </div>
-
-  <details class="info">
-    <summary>Mire figyelj?</summary>
-    <p id="plan-notes"></p>
-  </details>
-  <details class="info">
-    <summary>Heti beosztás és négyhetes terv</summary>
-    <table class="tbl" id="week-table"></table>
-    <table class="tbl" id="prog-table"></table>
-  </details>
-  <details class="info" id="history-box" hidden>
-    <summary>Előzmények</summary>
-    <ul class="history" id="history-list"></ul>
-  </details>
-  <p class="foot muted" id="version-info"></p>
+  <p class="foot" id="version-info"></p>
 </section>
 
-<!-- Edzés képernyő -->
+<!-- Edzés -->
 <section id="workout" class="view" hidden>
   <header class="w-top">
-    <button class="icon-btn" id="exit-btn" aria-label="Kilépés">
-      <svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>
-    </button>
-    <div class="w-title" id="w-plan-title"></div>
-    <div class="w-left" id="w-remaining"></div>
+    <button class="icon-btn" id="exit-btn" aria-label="Kilépés"><svg><use href="#i-back"/></svg></button>
+    <span class="w-block" id="w-block"></span>
+    <span class="w-left" id="w-remaining"></span>
   </header>
   <div class="progress" id="progress"></div>
 
   <main class="w-main" id="w-main">
-    <div class="w-head">
-      <span class="badge" id="w-badge"></span>
-      <span class="w-count" id="w-count"></span>
-    </div>
-    <p class="w-upnext" id="w-upnext" hidden>Következik</p>
+    <p class="w-eyebrow" id="w-eyebrow"></p>
     <h2 class="w-name" id="w-name"></h2>
-    <p class="w-hu" id="w-hu"></p>
+    <p class="w-sub" id="w-sub"></p>
 
     <div class="media" id="w-media"></div>
 
-    <div class="stats">
+    <div class="timer">
       <div class="ring-wrap" id="ring-wrap">
         <svg class="ring" viewBox="0 0 120 120" aria-hidden="true">
-          <circle class="ring-bg" cx="60" cy="60" r="52"/>
-          <circle class="ring-fg" id="ring-fg" cx="60" cy="60" r="52"/>
+          <circle class="ring-bg" cx="60" cy="60" r="54"/>
+          <circle class="ring-fg" id="ring-fg" cx="60" cy="60" r="54"/>
         </svg>
         <div class="ring-text">
           <span class="ring-num" id="ring-num"></span>
           <span class="ring-label" id="ring-label"></span>
         </div>
       </div>
-      <dl class="stat"><dt>Munka</dt><dd id="st-work"></dd></dl>
-      <dl class="stat"><dt id="st-rest-label">Pihenő</dt><dd id="st-rest"></dd></dl>
-      <dl class="stat"><dt>Kör</dt><dd id="st-round"></dd></dl>
+      <dl class="stats">
+        <div class="stat"><dt>Kör</dt><dd id="st-round"></dd></div>
+        <div class="stat"><dt>Gyakorlat</dt><dd id="st-ex"></dd></div>
+        <div class="stat" id="st-rest-row"><dt id="st-rest-label">Pihenő</dt><dd id="st-rest"></dd></div>
+      </dl>
     </div>
 
-    <ul class="cues" id="w-cues"></ul>
-    <p class="tip" id="w-tip"></p>
-
-    <button class="next-bar" id="next-bar">
-      <span class="next-thumb" id="next-thumb"></span>
-      <span class="next-text">
-        <span class="next-label" id="next-label">Következő gyakorlat:</span>
-        <span class="next-name" id="next-name"></span>
-      </span>
-      <svg class="chev" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg>
-    </button>
+    <div class="detail">
+      <ul class="cues" id="w-cues"></ul>
+      <p class="tip" id="w-tip"></p>
+      <div class="intro-ex" id="w-intro-ex">
+        <span class="label">Első gyakorlat</span>
+        <strong id="w-intro-name"></strong>
+        <span id="w-intro-hu"></span>
+      </div>
+    </div>
   </main>
 
+  <p class="next-line" id="next-line"><span class="label" id="next-label">Utána</span><span id="next-name"></span></p>
+
   <nav class="controls">
-    <button class="icon-btn big" id="prev-btn" aria-label="Előző">
-      <svg viewBox="0 0 24 24"><path d="M6 5v14M19 5l-9 7 9 7z"/></svg>
-    </button>
-    <button class="play-btn" id="play-btn" aria-label="Szünet">
-      <svg viewBox="0 0 24 24" id="play-icon"><path d="M8 5h3v14H8zM13 5h3v14h-3z"/></svg>
-    </button>
-    <button class="icon-btn big" id="next-btn" aria-label="Következő">
-      <svg viewBox="0 0 24 24"><path d="M18 5v14M5 5l9 7-9 7z"/></svg>
-    </button>
+    <button class="icon-btn" id="prev-btn" aria-label="Előző"><svg><use href="#i-prev"/></svg></button>
+    <button class="play-btn" id="play-btn" aria-label="Megállítás"><svg><use id="play-use" href="#i-pause"/></svg></button>
+    <button class="icon-btn" id="next-btn" aria-label="Következő"><svg><use href="#i-next"/></svg></button>
   </nav>
+
+  <div class="sheet-wrap" id="exit-sheet" hidden>
+    <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="exit-title">
+      <p class="sheet-title" id="exit-title">Befejezed az edzést?</p>
+      <p class="sheet-text">Az eddigi időt elmentem.</p>
+      <div class="sheet-actions">
+        <button class="btn-primary" id="exit-cancel">Folytatom</button>
+        <button class="btn-line" id="exit-confirm">Befejezem</button>
+      </div>
+    </div>
+  </div>
 </section>
 
 <!-- Befejezés -->
 <section id="done" class="view" hidden>
   <div class="done-box">
-    <p class="eyebrow">Edzés vége</p>
+    <p class="label">Edzés vége</p>
     <h1>Szép munka!</h1>
-    <div class="done-stats">
-      <div><span class="done-num" id="done-time"></span><span class="muted">edzésidő</span></div>
-      <div><span class="done-num" id="done-ex"></span><span class="muted">munkaszakasz</span></div>
-    </div>
-    <button class="btn-primary" id="done-btn">Vissza a kezdőlapra</button>
+    <p class="done-time"><span class="done-num" id="done-time"></span><span class="label">edzésidő</span></p>
+    <ul class="done-blocks" id="done-blocks"></ul>
+    <button class="btn-primary" id="done-btn">Kész</button>
   </div>
 </section>
 

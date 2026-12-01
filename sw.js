@@ -1,6 +1,6 @@
 // Offline működés: az app minden fájlját eltároljuk a telefonon.
 // Módosítás után a CACHE verziót emeld, különben a telefon a régit mutatja.
-const CACHE = "tabata-v1";
+const CACHE = "tabata-v2";
 
 const EXERCISES = [
   "jumping-jack", "arm-circles", "hip-circles", "squat-to-reach", "inchworm",
@@ -9,17 +9,16 @@ const EXERCISES = [
   "burpee", "mountain-climbers", "skater-jumps", "kick-through", "high-knees",
   "couch-stretch", "pigeon-stretch", "hamstring-stretch", "childs-pose", "supine-twist", "deep-breathing",
 ];
-const PHOTOS = [
-  "worlds-greatest-stretch", "hip-90-90", "deep-squat-pry", "thoracic-rotation", "cossack-squat", "downdog-cobra",
-  "squat-knee-drive", "pushup-rotation", "reverse-lunge-reach", "bear-crawl", "glute-bridge-march",
-  "burpee", "mountain-climbers", "skater-jumps", "kick-through",
+const FONTS = [
+  "barlow-400-latin", "barlow-400-latin-ext", "barlow-600-latin", "barlow-600-latin-ext",
+  "barlow-condensed-600-latin", "barlow-condensed-600-latin-ext",
 ];
 
 const ASSETS = [
   "./", "index.html", "css/app.css", "js/app.js", "js/plan.js", "manifest.webmanifest",
   "icons/icon-192.png", "icons/icon-512.png", "icons/apple-touch-icon.png",
-  ...EXERCISES.map((id) => `img/fig/${id}.svg`),
-  ...PHOTOS.map((id) => `img/photo/${id}.jpg`),
+  "fonts/fonts.css", ...FONTS.map((f) => `fonts/${f}.woff2`),
+  ...EXERCISES.map((id) => `img/photo/${id}.webp`),
 ];
 
 self.addEventListener("install", (e) => {

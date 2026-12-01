@@ -1,22 +1,21 @@
-// Az edzésterv adatai: "Full Body Mobility & Fat Burner" (ChatGPT-s terv alapján).
+// Az edzésterv adatai: "Full Body Mobility & Fat Burner".
 // Új gyakorlat vagy szöveg módosítása csak ebben a fájlban kell.
 //
 // Gyakorlat mezői:
-//   id      - fájlnév-azonosító: img/photo/<id>.jpg (ha photo: true) és img/fig/<id>.svg
-//   name    - eredeti (angol) név, ahogy a kártyán szerepel
+//   id      - azonosító, egyben a kép neve: img/photo/<id>.webp
+//   name    - angol név, ahogy a kártyán nagyban szerepel
 //   hu      - magyar alcím
-//   cues    - végrehajtási pontok (a kártyán pipával)
+//   cues    - végrehajtási pontok (legfeljebb 3)
 //   tip     - opcionális, halványabb megjegyzés
-//   photo   - van-e fotó (különben a pálcikaábra jelenik meg)
 //   dur     - opcionális, eltérő munkaidő másodpercben (a blokk alapértéke helyett)
-//   switch  - opcionális oldalcsere félidőben: { labels: [első fele, második fele], say: bemondás }
+//   switch  - opcionális váltás félidőben: { labels: [első fele, második fele] } (a gyűrűn jelenik meg)
 //   breath  - opcionális légzésvezetés: [belégzés mp, kilégzés mp]
 
-const SIDES = { labels: ["1. oldal", "2. oldal"], say: "Oldalcsere." };
+const SIDES = { labels: ["Egyik oldal", "Másik oldal"] };
 
 export const PLAN = {
   title: "Full Body Mobility & Fat Burner",
-  subtitle: "Teljes testes mobilitás, funkcionális erősítés és állóképesség. Saját testsúllyal, otthon vagy edzőteremben.",
+  subtitle: "Teljes testet átmozgató edzés saját testsúllyal: mobilitás, erősítés, zsírégetés.",
   versions: [60, 75, 90],
   defaultVersion: 60,
 };
@@ -30,20 +29,20 @@ export const BLOCKS = [
     rest: 0,
     restLabel: "Váltás",
     rounds: { 60: 2, 75: 2, 90: 2 },
-    note: "60 mp gyakorlatonként, 2 kör. Fokozatosan emeld a pulzust.",
+    note: "Fokozatosan vidd fel a pulzusod.",
     exercises: [
-      { id: "jumping-jack", name: "Jumping Jack", hu: "Terpesz-zár szökdelés",
-        cues: ["Ugorj terpeszbe, a karokat emeld a fejed fölé.", "Ugorj vissza zárt állásba.", "Könnyítve: ugrás helyett lépj ki oldalra."] },
+      { id: "jumping-jack", name: "Jumping Jack", hu: "Terpeszugrás",
+        cues: ["Ugorj terpeszbe, a karod lendítsd a fejed fölé.", "Ugorj vissza zárt állásba.", "Könnyítve: ugrás helyett lépj ki oldalra."] },
       { id: "arm-circles", name: "Arm Circles", hu: "Karkörzés",
-        cues: ["Nyújtott karral körözz előre.", "Félidőben válts, és körözz hátra.", "Fokozatosan egyre nagyobb körökkel."],
-        switch: { labels: ["Előre", "Hátra"], say: "Most hátra." } },
+        cues: ["Nyújtott karral körözz előre.", "Félidőben válts, és körözz hátrafelé.", "A körök legyenek egyre nagyobbak."],
+        switch: { labels: ["Előre", "Hátra"] } },
       { id: "hip-circles", name: "Hip Circles", hu: "Csípőkörzés",
-        cues: ["Kéz a csípőn.", "Medencével körözz egyik irányba.", "Félidőben válts irányt."],
-        switch: { labels: ["Egyik irány", "Másik irány"], say: "Irányváltás." } },
+        cues: ["Tedd a kezed a csípődre.", "Körözz a csípőddel az egyik irányba.", "Félidőben válts irányt."],
+        switch: { labels: ["Egyik irány", "Másik irány"] } },
       { id: "squat-to-reach", name: "Squat to Reach", hu: "Guggolás nyújtózással",
-        cues: ["Csípő hátra-le, guggolj le.", "Állj fel, és nyújtózz magasra, karok a fej fölé.", "Egyenletes, folyamatos tempó."] },
-      { id: "inchworm", name: "Inchworm Walkout", hu: "Kisétálás plankbe",
-        cues: ["Hajolj előre, tedd le a kezed a talajra.", "Kézzel sétálj ki plankbe.", "Sétálj vissza, és állj fel."] },
+        cues: ["Told hátra a csípőd, és guggolj le.", "Állj fel, és nyújtózz a plafon felé.", "Egyenletes, folyamatos tempóban."] },
+      { id: "inchworm", name: "Inchworm Walkout", hu: "Kisétálás fekvőtámaszba",
+        cues: ["Hajolj előre, és tedd le a kezed a talajra.", "Sétálj ki a kezeddel fekvőtámaszba.", "Sétálj vissza, és állj fel."] },
     ],
   },
   {
@@ -54,23 +53,23 @@ export const BLOCKS = [
     rest: 15,
     restLabel: "Váltás",
     rounds: { 60: 2, 75: 2, 90: 2 },
-    note: "60 mp munka / 15 mp váltás · 2 kör. Lassú, kontrollált mozgás.",
+    note: "Lassú, kontrollált mozgás, ne kapkodj.",
     exercises: [
-      { id: "worlds-greatest-stretch", name: "World’s Greatest Stretch", hu: "Kitörés törzsfordítással", photo: true,
-        cues: ["Nagy kitörés, a hátsó térd a talajon.", "Fordítsd a törzsedet, és nyújtsd a kart a plafon felé.", "Mindkét oldalon végezd (kb. 30-30 mp)."],
+      { id: "worlds-greatest-stretch", name: "World’s Greatest Stretch", hu: "Kitörés törzsfordítással",
+        cues: ["Lépj nagy kitörésbe, a hátsó térded a talajon.", "Fordulj ki, a karod nyújtsd a plafon felé.", "Félidőben oldalt váltasz."],
         switch: SIDES },
-      { id: "hip-90-90", name: "90/90 Hip Switch", hu: "Csípőforgatás ülésben", photo: true,
-        cues: ["Ülj 90/90 helyzetbe (elöl és oldalt hajlított térdek).", "Kontrolláltan fordítsd át a térdeket a másik oldalra.", "Folyamatos, nyugodt mozgás."] },
-      { id: "deep-squat-pry", name: "Deep Squat Pry", hu: "Mélyguggolás térdnyitással", photo: true,
-        cues: ["Menj mély guggolásba, a sarkad maradjon a talajon.", "Könyököddel finoman nyisd a térdeket.", "Helyezd át a súlyt jobbra-balra, mobilizálva a csípőt és a bokát."] },
-      { id: "thoracic-rotation", name: "Thoracic Rotation", hu: "Hátgerinc-forgatás négykézláb", photo: true,
-        cues: ["Helyezkedj négykézláb helyzetbe, egyik kezed a tarkódon.", "Fordítsd a könyököd a plafon felé, nyisd a mellkast.", "Félidőben válts oldalt."],
+      { id: "hip-90-90", name: "90/90 Hip Switch", hu: "Csípőforgatás ülve",
+        cues: ["Ülj le: egyik térded elöl, a másik oldalt, mindkettő derékszögben.", "Lassan fordítsd át a térdeidet a másik oldalra.", "Folyamatosan, megállás nélkül."] },
+      { id: "deep-squat-pry", name: "Deep Squat Pry", hu: "Mélyguggolás térdnyitással",
+        cues: ["Guggolj mélyre, a sarkad maradjon a talajon.", "A könyököddel finoman told szét a térdeidet.", "Ringasd a súlyod jobbra-balra, hogy lazuljon a csípőd és a bokád."] },
+      { id: "thoracic-rotation", name: "Thoracic Rotation", hu: "Törzsfordítás négykézláb",
+        cues: ["Állj négykézlábra, az egyik kezed tedd a tarkódra.", "Fordulj ki, és nyújtsd a karod a plafon felé, a tekinteted kövesse.", "Félidőben oldalt váltasz."],
         switch: SIDES },
-      { id: "cossack-squat", name: "Cossack Squat", hu: "Oldalirányú guggolás", photo: true,
-        cues: ["Állj széles terpeszbe.", "Told a csípőd az egyik oldalra mély guggolásba, a másik láb nyújtva marad.", "Váltogasd az oldalakat, tartsd a törzsed egyenesen."] },
-      { id: "downdog-cobra", name: "Downward Dog to Cobra", hu: "Lefelé néző kutyából kobrába", photo: true,
-        cues: ["Indulj lefelé néző kutya pózból (csípő magasra).", "Kontrolláltan gördülj előre kobra pózba (mellkas nyit, vállak hátra).", "Folyamatos, áramló mozgás."],
-        tip: "Ne erőltesd a derekad; lassan lélegezz." },
+      { id: "cossack-squat", name: "Cossack Squat", hu: "Kozákguggolás",
+        cues: ["Állj széles terpeszbe.", "Ereszkedj le az egyik lábadra, a másik maradjon nyújtva.", "Válts oldalt, a hátad maradjon egyenes."] },
+      { id: "downdog-cobra", name: "Downward Dog to Cobra", hu: "Lefelé néző kutyából kobra",
+        cues: ["Indulj lefelé néző kutyából, a csípődet told magasra.", "Lassan ereszkedj előre kobrába: mellkas ki, váll hátra.", "Folyamatosan, megállás nélkül."],
+        tip: "Ne feszítsd a derekad, lélegezz lassan." },
     ],
   },
   {
@@ -81,22 +80,22 @@ export const BLOCKS = [
     rest: 15,
     restLabel: "Pihenő",
     rounds: { 60: 3, 75: 4, 90: 5 },
-    note: "45 mp munka / 15 mp pihenő. A technika legyen az első.",
+    note: "A technika az első.",
     exercises: [
-      { id: "squat-knee-drive", name: "Squat to Knee Drive", hu: "Guggolás térdemeléssel", photo: true,
-        cues: ["Guggolj le csípőszéles terpeszben.", "Állj fel, és emeld az egyik térdedet magasra.", "Váltogasd a lábakat, tartsd a tempót."],
-        tip: "Tartsd stabilan a törzsed." },
-      { id: "pushup-rotation", name: "Push-up to Rotation", hu: "Fekvőtámasz törzsfordítással", photo: true,
-        cues: ["Végezz egy fekvőtámaszt.", "Tolódj fel, majd fordulj oldalsó plankbe, és nyújtsd a karod a plafon felé.", "Váltogasd az oldalakat."],
-        tip: "Könnyítve térdtámasszal." },
-      { id: "reverse-lunge-reach", name: "Reverse Lunge to Reach", hu: "Hátralépéses kitörés karnyújtással", photo: true,
-        cues: ["Lépj hátra kitörésbe, az első térd kb. 90°-ban.", "Állj fel, és nyújtsd a karod a fej fölé.", "Váltogasd a lábakat, tartsd a törzsed stabilan."],
-        tip: "Az első térded kövesse a lábfejed irányát." },
-      { id: "bear-crawl", name: "Bear Crawl", hu: "Medvejárás", photo: true,
-        cues: ["Helyezkedj négykézláb helyzetbe, a térdek pár cm-re a talaj felett.", "Haladj előre néhány lépést, majd hátra.", "Tartsd a törzsed stabilan, a hátad egyenesen."],
+      { id: "squat-knee-drive", name: "Squat to Knee Drive", hu: "Guggolás térdemeléssel",
+        cues: ["Guggolj le csípőszéles terpeszben.", "Állj fel, és húzd fel az egyik térded.", "Felváltva, egyenletes tempóban."],
+        tip: "A hasad legyen feszes." },
+      { id: "pushup-rotation", name: "Push-up to Rotation", hu: "Fekvőtámasz kifordulással",
+        cues: ["Csinálj egy fekvőtámaszt.", "Nyomd ki magad, fordulj oldalra, a felső karod nyújtsd a plafon felé.", "Felváltva mindkét oldalra."],
+        tip: "Könnyítve: térdelő fekvőtámasz." },
+      { id: "reverse-lunge-reach", name: "Reverse Lunge to Reach", hu: "Hátralépő kitörés nyújtózással",
+        cues: ["Lépj hátra kitörésbe, az elülső térded derékszögben.", "Közben nyújtsd a karod a fejed fölé.", "Állj vissza, és válts lábat."],
+        tip: "Az elülső térded a lábfejed irányába nézzen." },
+      { id: "bear-crawl", name: "Bear Crawl", hu: "Medvejárás",
+        cues: ["Négykézláb emeld el a térded pár centire a talajtól.", "Lépj néhányat előre, aztán hátra.", "A hasad feszes, a hátad egyenes."],
         tip: "Ellentétes kézzel és lábbal lépj." },
-      { id: "glute-bridge-march", name: "Glute Bridge March", hu: "Csípőemelés váltott térdemeléssel", photo: true,
-        cues: ["Hanyatt fekve emeld meg a csípőd.", "Emeld fel az egyik lábad, tedd vissza, majd válts oldalt.", "A csípő végig maradjon fent."],
+      { id: "glute-bridge-march", name: "Glute Bridge March", hu: "Csípőemelés váltott lábbal",
+        cues: ["Hanyatt fekve emeld fel a csípőd.", "Húzd fel az egyik térded, tedd vissza, majd válts.", "A csípőd végig maradjon fent."],
         tip: "A medencéd ne billenjen el." },
     ],
   },
@@ -108,22 +107,22 @@ export const BLOCKS = [
     rest: 20,
     restLabel: "Pihenő",
     rounds: { 60: 2, 75: 4, 90: 6 },
-    note: "40 mp munka / 20 mp pihenő. Az első kör kb. 65-70%-os intenzitású legyen, utána fokozatosan gyorsíts.",
+    note: "Az első kört kb. 70%-on csináld, utána fokozatosan gyorsíts.",
     exercises: [
-      { id: "burpee", name: "Burpee", hu: "Négyütemű fekvőtámasz", photo: true,
-        cues: ["Guggolj le, tedd le a kezed.", "Lépj vagy ugorj ki plankbe, majd vissza guggolásba.", "Állj fel; az ugrás opcionális."],
-        tip: "Könnyített verzió: ugrás és fekvőtámasz nélkül." },
-      { id: "mountain-climbers", name: "Mountain Climbers", hu: "Hegymászó gyakorlat", photo: true,
-        cues: ["Magas plank, kezek a vállak alatt.", "Húzd az egyik térded a mellkasod felé.", "Dinamikusan válts lábat."],
+      { id: "burpee", name: "Burpee", hu: "Négyütemű fekvőtámasz",
+        cues: ["Guggolj le, és tedd le a kezed.", "Lépj vagy ugorj ki fekvőtámaszba, majd vissza guggolásba.", "Állj fel, a végén ugorhatsz is."],
+        tip: "Könnyítve: ugrás és fekvőtámasz nélkül." },
+      { id: "mountain-climbers", name: "Mountain Climbers", hu: "Hegymászó",
+        cues: ["Fekvőtámasz-helyzet, a kezed a vállad alatt.", "Húzd az egyik térded a mellkasod felé.", "Gyorsan váltogasd a lábad."],
         tip: "A vállad maradjon a csuklód fölött." },
-      { id: "skater-jumps", name: "Skater Jumps", hu: "Korcsolyázó szökdelés", photo: true,
-        cues: ["Szökdelj oldalra, érkezz az egyik lábadra.", "A másik lábat vidd keresztbe hátra.", "Válts oldalt, kontrollált érkezéssel."],
-        tip: "Finoman érkezz; könnyítve oldalra lépj." },
-      { id: "kick-through", name: "Kick Through", hu: "Oldalirányú lábkinyújtás", photo: true,
-        cues: ["Lebegő négykézláb helyzet, térdek a talaj fölött.", "Fordulj oldalra, és nyújtsd át az egyik lábad a törzsed alatt.", "Térj vissza, majd válts oldalt."],
-        tip: "Kontrolláltan fordulj." },
-      { id: "high-knees", name: "High Knees", hu: "Térdemeléses helyben futás",
-        cues: ["Helyben futás váltott, magas térdemeléssel.", "Tartsd egyenesen a törzsed."],
+      { id: "skater-jumps", name: "Skater Jumps", hu: "Korcsolyázó szökdelés",
+        cues: ["Szökkenj oldalra, és érkezz az egyik lábadra.", "A másik lábad lendítsd keresztbe hátra.", "Ugorj át a másik oldalra, puhán érkezz."],
+        tip: "Könnyítve: ugrás helyett lépj." },
+      { id: "kick-through", name: "Kick Through", hu: "Átrúgás négykézlábról",
+        cues: ["Négykézláb, a térded a talaj fölött lebeg.", "Fordulj ki, és rúgd át az egyik lábad a tested alatt.", "Térj vissza, majd válts oldalt."],
+        tip: "Ne kapkodj, a fordulás legyen pontos." },
+      { id: "high-knees", name: "High Knees", hu: "Magas térdemelés",
+        cues: ["Fuss helyben, a térded húzd csípőmagasságig.", "A karod a lábaddal ellentétesen lendül."],
         tip: "Könnyítve: menetelj helyben." },
     ],
   },
@@ -135,52 +134,52 @@ export const BLOCKS = [
     rest: 0,
     restLabel: "Váltás",
     rounds: { 60: 1, 75: 1, 90: 1 },
-    note: "Fokozatos pulzuscsökkentés, nyugodt légzés, fájdalommentes nyújtás.",
+    note: "Engedd le a pulzusod, lélegezz nyugodtan, és csak fájdalom nélkül nyújts.",
     exercises: [
-      { id: "couch-stretch", name: "Couch Stretch", hu: "Csípőhorpasz- és combnyújtás", dur: 120,
-        cues: ["Hátsó lábszár a falnál vagy a kanapén, térd a talajon.", "A medencét billentsd enyhén előre.", "60 mp oldalanként."],
+      { id: "couch-stretch", name: "Couch Stretch", hu: "Csípőhajlító-nyújtás", dur: 120,
+        cues: ["Térdelj a pad vagy a kanapé elé, a hátsó lábfejed támaszd fel.", "Feszítsd meg a farizmod, a medencéd billentsd be.", "Oldalanként 1 perc."],
         switch: SIDES },
-      { id: "pigeon-stretch", name: "Pigeon Stretch", hu: "Galamb póz", dur: 120,
-        cues: ["Elöl hajlított láb, hátul nyújtott.", "Farizom és csípő nyújtása.", "60 mp oldalanként."],
-        tip: "Ne erőltesd a térdet.", switch: SIDES },
+      { id: "pigeon-stretch", name: "Pigeon Stretch", hu: "Galambpóz", dur: 120,
+        cues: ["Az elülső lábad hajlítva, a hátsó nyújtva.", "Dőlj előre, és érezd a nyúlást a farizmodban.", "Oldalanként 1 perc."],
+        tip: "Ne erőltesd a térded.", switch: SIDES },
       { id: "hamstring-stretch", name: "Hamstring Stretch", hu: "Combhajlító-nyújtás", dur: 120,
-        cues: ["Ülésben nyújtsd ki az egyik lábad.", "Csípőből dőlj a nyújtott láb felé.", "60 mp oldalanként."],
+        cues: ["Ülj le, nyújtsd ki az egyik lábad.", "Egyenes háttal, csípőből dőlj a nyújtott lábad fölé.", "Oldalanként 1 perc."],
         switch: SIDES },
       { id: "childs-pose", name: "Child’s Pose", hu: "Gyermekpóz", dur: 60,
-        cues: ["Csípő a sarok felé, karok előre.", "Lazítsd a hátad és a vállad.", "Nyugodt, mély légzés."] },
-      { id: "supine-twist", name: "Supine Spinal Twist", hu: "Fekvő gerincrotáció", dur: 120,
-        cues: ["Hanyatt fekve hajlítsd be a térdeid.", "Engedd a térdeket oldalra, a vállak a talajon maradnak.", "60 mp oldalanként."],
+        cues: ["Ülj vissza a sarkadra, a karod nyújtsd előre.", "Lazítsd el a hátad és a vállad.", "Nyugodt, mély légzés."] },
+      { id: "supine-twist", name: "Supine Spinal Twist", hu: "Fekvő gerinccsavarás", dur: 120,
+        cues: ["Feküdj hanyatt, a karod széttárva, a térded behajlítva.", "Engedd a térdeidet oldalra, a vállad maradjon a talajon.", "Oldalanként 1 perc."],
         switch: SIDES },
       { id: "deep-breathing", name: "Deep Breathing", hu: "Mély légzés", dur: 60,
-        cues: ["Hanyatt, térd hajlítva.", "4 mp belégzés, 6 mp kilégzés.", "Kövesd a kör feliratát."],
+        cues: ["Feküdj hanyatt, behajlított térddel.", "4 mp belégzés, 6 mp kilégzés.", "Kövesd a kijelzőt."],
         breath: [4, 6] },
     ],
   },
 ];
 
-// Heti beosztás és négyhetes fejlődési terv (a PDF 4. oldala alapján)
+// Heti beosztás és négyhetes fejlődési terv
 export const WEEK = [
-  ["Hétfő", "Full Body Mobility + Fat Burner, 75 perc"],
+  ["Hétfő", "Edzés, 75 perc"],
   ["Kedd", "30-45 perc tempós séta"],
-  ["Szerda", "Full Body Mobility + Fat Burner, 60 perc"],
-  ["Csütörtök", "Aktív regeneráció, könnyű mobilitás"],
-  ["Péntek", "Full Body Mobility + Fat Burner, 75-90 perc"],
+  ["Szerda", "Edzés, 60 perc"],
+  ["Csütörtök", "Aktív pihenő: könnyű átmozgatás"],
+  ["Péntek", "Edzés, 75-90 perc"],
   ["Szombat", "Séta, biciklizés vagy úszás"],
   ["Vasárnap", "Pihenő"],
 ];
 
 export const PROGRESSION = [
-  ["1. hét", "5-6/10, technika", "60 perc"],
-  ["2. hét", "6-7/10", "75 perc"],
-  ["3. hét", "7-8/10", "75-90 perc"],
-  ["4. hét", "5-6/10, regeneráció", "60 perc"],
+  ["1. hét", "Erősség 5-6/10, a technikára figyelj", "60 perc"],
+  ["2. hét", "Erősség 6-7/10", "75 perc"],
+  ["3. hét", "Erősség 7-8/10", "75-90 perc"],
+  ["4. hét", "Erősség 5-6/10, könnyebb hét", "60 perc"],
 ];
 
 export const NOTES =
-  "Az első alkalommal a 60 perces verzió ajánlott. A mobilitásnál ne kapkodj, az erősítésnél a technika legyen az első, " +
-  "a kondicionálásnál pedig a kontrollált dinamika. Éles ízületi fájdalom esetén állj meg.";
+  "Elsőre a 60 perces változatot válaszd. A mobilitásnál ne kapkodj, az erősítésnél a technika az első, " +
+  "a zsírégetőnél pedig a lendület se menjen a pontosság rovására. Ha éles fájdalmat érzel egy ízületben, állj meg.";
 
-// A blokkok közötti átállás ideje (mp), ha a blokknak nincs saját pihenője
+// A blokkok közötti átállás ideje (mp): ilyenkor a blokk-bemutató kártya látszik
 export const BLOCK_TRANSITION = 15;
 // Visszaszámlálás az edzés elején (mp)
 export const PREP = 10;
