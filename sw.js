@@ -1,6 +1,11 @@
 // Offline működés: az app minden fájlját eltároljuk a telefonon.
-// Módosítás után a CACHE verziót emeld, különben a telefon a régit mutatja.
-const CACHE = "tabata-v2";
+//
+// KIADÁSKOR a V verziót emeld, és ugyanerre írd át a ?v= értéket ezeken a helyeken is:
+//   index.html (fonts.css, app.css, app.js), js/app.js (plan.js import és APP_VERSION).
+// A verziózott cím azért kell, mert a régi service worker a saját tárából szolgálná ki a
+// változatlan nevű fájlokat, és az új oldal a régi kóddal futna (v1 -> v2 frissítésnél ez el is romlott).
+const V = "2.0.1";
+const CACHE = `tabata-${V}`;
 
 const EXERCISES = [
   "jumping-jack", "arm-circles", "hip-circles", "squat-to-reach", "inchworm",
@@ -15,9 +20,9 @@ const FONTS = [
 ];
 
 const ASSETS = [
-  "./", "index.html", "css/app.css", "js/app.js", "js/plan.js", "manifest.webmanifest",
+  "./", "index.html", `css/app.css?v=${V}`, `js/app.js?v=${V}`, `js/plan.js?v=${V}`, "manifest.webmanifest",
   "icons/icon-192.png", "icons/icon-512.png", "icons/apple-touch-icon.png",
-  "fonts/fonts.css", ...FONTS.map((f) => `fonts/${f}.woff2`),
+  `fonts/fonts.css?v=${V}`, ...FONTS.map((f) => `fonts/${f}.woff2`),
   ...EXERCISES.map((id) => `img/photo/${id}.webp`),
 ];
 

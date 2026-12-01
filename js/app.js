@@ -1,6 +1,6 @@
-import { PLAN, BLOCKS, WEEK, PROGRESSION, NOTES, BLOCK_TRANSITION, PREP } from "./plan.js";
+import { PLAN, BLOCKS, WEEK, PROGRESSION, NOTES, BLOCK_TRANSITION, PREP } from "./plan.js?v=2.0.1";
 
-const APP_VERSION = "2.0.0";
+const APP_VERSION = "2.0.1";
 const $ = (id) => document.getElementById(id);
 const CIRC = 2 * Math.PI * 54; // a gyűrű kerülete (r = 54 a 120-as viewBoxban)
 const reduceMotion = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;

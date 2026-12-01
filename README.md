@@ -49,7 +49,7 @@ Nincs build lépés: sima HTML, CSS és JavaScript, a GitHub Pages közvetlenül
   3. `python tools/finalize_photos.py tools/photo_choice.json`
 
   A generált nyers képek a `tools/out/` mappába kerülnek (nincs verziókezelve, a karakterlap is ott van).
-- **Minden módosítás után** emeld a `CACHE` verziót az `sw.js`-ben (és az `APP_VERSION`-t az `app.js`-ben), különben a telepített app a régi fájlokat mutatja.
+- **Minden kiadásnál** emeld a verziót: az `sw.js` `V` értéke, és ugyanez a `?v=` az `index.html`-ben és a `js/app.js`-ben (lásd CLAUDE.md). Különben a telepített app a régi fájlokat mutatja.
 
 ## Helyi futtatás és teszt
 
@@ -68,3 +68,4 @@ node tools/ui_test.mjs flow http://127.0.0.1:8766/ /tmp/flow 100 70 60
 
 - `v1.0.0`: első pilot (női fotók, pálcikaábrák, beépített beszédszintézis).
 - `v2.0.0`: egységes férfi modelles fotósor, új edzésképernyő, csak sípszó, átírt magyar szövegek.
+- `v2.0.1`: verziózott fájlcímek, hogy a v1-ről frissülő telepített app ne ragadjon be.
