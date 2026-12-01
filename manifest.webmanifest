@@ -1,0 +1,16 @@
+{
+  "name": "Tabata - Full Body Mobility & Fat Burner",
+  "short_name": "Tabata",
+  "description": "Időzítős edzésvezető: bemelegítés, mobilitás, erősítés, fat burner, levezetés.",
+  "lang": "hu",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#1a1f26",
+  "theme_color": "#1a1f26",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}
