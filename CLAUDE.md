@@ -7,9 +7,9 @@ A felépítés és a gyakori módosítások leírása a README-ben van.
 
 - Nincs build lépés és nincs függőség: vanilla HTML, CSS, ES modul JavaScript. Így is maradjon, hacsak a felhasználó mást nem kér.
 - Az edzésterv adatai kizárólag a `js/plan.js`-ben vannak. Az `app.js` ne tartalmazzon gyakorlatszöveget.
-- **Kiadáskor egyetlen verziószámot emelsz, öt helyen.** Az `sw.js` `V` értékét, és ugyanerre a `?v=` értéket az `index.html`-ben (fonts.css, app.css, app.js), valamint a `js/app.js`-ben (a plan.js import és az `APP_VERSION`).
+- **Kiadáskor egyetlen verziószámot emelsz, hat helyen.** Az `sw.js` `V` értékét, és ugyanerre a `?v=` értéket az `index.html`-ben (fonts.css, app.css, app.js), valamint a `js/app.js`-ben (a plan.js import és az `APP_VERSION`).
   - Ha a `?v=` elmarad, a telepített appban a régi service worker a régi kódot adja az új oldal alá, és a képernyő üres marad. Ez a v1 -> v2 frissítésnél tényleg megtörtént.
-  - A frissítést a `tools/` melletti módszerrel lehet tesztelni: régi verzió betöltése, majd csere ugyanazon a címen.
+  - A frissítést a `tools/upgrade_test.mjs` teszteli: régi verzió betöltése service workerrel, majd csere ugyanazon a címen.
 - Új fájlt (kép, font, script) vegyél fel az `sw.js` `ASSETS` listájába, különben offline nem lesz meg.
 - Az időzítő időbélyeg alapú (`Date.now()`), nem számlálós. Ha a böngésző háttérbe teszi az oldalt, visszatéréskor utoléri magát. Ezt őrizd meg.
 - **Nincs beszéd.** A felhasználó kifejezetten nem kér bemondást, csak sípszót. Ne vezess vissza `speechSynthesis`-t vagy hangfelvételt.
