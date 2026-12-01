@@ -18,6 +18,8 @@ A felépítés és a gyakori módosítások leírása a README-ben van.
 ## Képek
 
 - Egységes fotósor: ugyanaz a férfi modell, sötét stúdió, 16:9, balra a kiinduló, jobbra a végső helyzet. A generálás menete a README-ben van.
+- Új képet mindig a `tools/ref/character.png` karakterlappal generálj referenciaként, különben más ember lesz a képen.
+- A képgenerálás csak a felhasználó Macén futhat (a kulcs helyi), cloud sessionben nem.
 - Az OpenRouter-kulcs a felhasználó gépén, a repón kívül van. Soha ne kerüljön a repóba, és ne írd ki.
 - Új kép előtt ellenőrizd a kontaktlapon: stimmel-e a póz a `plan.js` végrehajtási pontjaival, ugyanaz-e az ember, nincs-e levágott végtag.
 

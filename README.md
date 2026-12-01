@@ -31,11 +31,14 @@ sw.js                     offline gyorsítótár (verziószám: CACHE)
 fonts/                    Barlow és Barlow Condensed (OFL), önállóan hosztolva
 img/photo/<id>.webp       gyakorlatfotók, 1280x720
 tools/generate_photos.mjs fotógenerálás OpenRouteren (Gemini 3 Pro Image), karakterlap-referenciával
+tools/ref/character.png   a karakterlap: ezzel kell generálni minden új képet (ugyanaz a modell)
 tools/photo_brief.json    a fotók mesterpromptja és a gyakorlatonkénti pózleírások
 tools/finalize_photos.py  a kiválasztott képek WebP-re alakítása (tools/photo_choice.json alapján)
 tools/contact_sheet.py    kontaktlap a képek átnézéséhez
 tools/ui_test.mjs         felületi teszt fej nélküli Chrome-mal (képernyőképek, gyorsított futás)
+tools/upgrade_test.mjs    frissítési teszt (régi verzióról az aktuálisra, service workerrel)
 tools/make_icons.py       app-ikonok
+docs/v2-tervezes.md       a v2 tervezési specifikációja (képernyők, tokenek, szövegszabályok)
 ```
 
 Nincs build lépés: sima HTML, CSS és JavaScript, a GitHub Pages közvetlenül a `main` ágból szolgálja ki.
@@ -44,11 +47,11 @@ Nincs build lépés: sima HTML, CSS és JavaScript, a GitHub Pages közvetlenül
 
 - **Szöveg, időtartam, körszám:** `js/plan.js`.
 - **Új vagy javított fotó:**
-  1. `OPENROUTER_API_KEY=... node tools/generate_photos.mjs exercise --ids <id> --ref <karakterlap.png> --run <név>`
+  1. `OPENROUTER_API_KEY=... node tools/generate_photos.mjs exercise --ids <id> --ref tools/ref/character.png --run <név>`
   2. A jó képet vedd fel a `tools/photo_choice.json`-ba.
   3. `python tools/finalize_photos.py tools/photo_choice.json`
 
-  A generált nyers képek a `tools/out/` mappába kerülnek (nincs verziókezelve, a karakterlap is ott van).
+  A generált nyers képek a `tools/out/` mappába kerülnek (nincs verziókezelve).
 - **Minden kiadásnál** emeld a verziót: az `sw.js` `V` értéke, és ugyanez a `?v=` az `index.html`-ben és a `js/app.js`-ben (lásd CLAUDE.md). Különben a telepített app a régi fájlokat mutatja.
 
 ## Helyi futtatás és teszt
